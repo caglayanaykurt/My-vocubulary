@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>Kelime Defterim</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: #111827;
+      color: #f9fafb;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+    }
+
+    h1 { text-align: center; }
+
+    .subtitle {
+      text-align: center;
+      color: #9ca3af;
+      margin-bottom: 28px;
+    }
+
+    .panel {
+      background: #1f2937;
+      padding: 20px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 10px;
+      border-radius: 9px;
+      border: 1px solid #374151;
+      font-size: 16px;
+    }
+
+    input, select {
+      background: #111827;
+      color: white;
+    }
+
+    button {
+      background: #6366f1;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .word {
+      background: #374151;
+      padding: 14px;
+      border-radius: 9px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .word small {
+      display: block;
+      color: #9ca3af;
+      margin-top: 5px;
+    }
+
+    .delete {
+      width: auto;
+      margin: 0;
+      background: #dc2626;
+      padding: 9px 12px;
+    }
+
+    #empty {
+      color: #9ca3af;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>📚 Kelime Defterim</h1>
+    <p class="subtitle">Yeni kelimeler öğren, kendi sözlüğünü oluştur.</p>
+
+    <section class="panel">
+      <h2>Yeni kelime ekle</h2>
+
+      <select id="language">
+        <option value="İngilizce">İngilizce</option>
+        <option value="Almanca">Almanca</option>
+        <option value="Japonca">Japonca</option>
+        <option value="Fransızca">Fransızca</option>
+        <option value="İspanyolca">İspanyolca</option>
+        <option value="Diğer">Diğer</option>
+      </select>
+
+      <input id="wordInput" placeholder="Öğrendiğin kelime">
+      <input id="meaningInput" placeholder="Türkçe anlamı">
+
+      <button id="addButton">Kelimeyi ekle</button>
+    </section>
+
+    <section class="panel">
+      <h2>Kelime listem</h2>
+
+      <select id="filter">
+        <option value="Tümü">Bütün diller</option>
+        <option value="İngilizce">İngilizce</option>
+        <option value="Almanca">Almanca</option>
+        <option value="Japonca">Japonca</option>
+        <option value="Fransızca">Fransızca</option>
+        <option value="İspanyolca">İspanyolca</option>
+        <option value="Diğer">Diğer</option>
+      </select>
+
+      <div id="wordList"></div>
+      <p id="empty">Henüz kelime eklemedin.</p>
+    </section>
+  </main>
+
+  <script>
+    const wordInput = document.getElementById("wordInput");
+    const meaningInput = document.getElementById("meaningInput");
+    const language = document.getElementById("language");
+    const filter = document.getElementById("filter");
+    const wordList = document.getElementById("wordList");
+    const empty = document.getElementById("empty");
+
+    let words = JSON.parse(localStorage.getItem("myWords") || "[]");
+
+    function save() {
+      localStorage.setItem("myWords", JSON.stringify(words));
+    }
+
+    function render() {
+      wordList.innerHTML = "";
+
+      const visibleWords = words.filter(item =>
+        filter.value === "Tümü" || item.language === filter.value
+      );
+
+      empty.style.display = visibleWords.length ? "none" : "block";
+
+      visibleWords.forEach(item => {
+        const index = words.indexOf(item);
+        const row = document.createElement("div");
+        row.className = "word";
+
+        const info = document.createElement("div");
+        const name = document.createElement("strong");
+        const detail = document.createElement("small");
+
+        name.textContent = item.word + " — " + item.meaning;
+        detail.textContent = item.language;
+
+        info.append(name, detail);
+
+        const remove = document.createElement("button");
+        remove.className = "delete";
+        remove.textContent = "Sil";
+        remove.onclick = () => {
+          words.splice(index, 1);
+          save();
+          render();
+        };
+
+        row.append(info, remove);
+        wordList.append(row);
+      });
+    }
+
+    document.getElementById("addButton").onclick = () => {
+      const word = wordInput.value.trim();
+      const meaning = meaningInput.value.trim();
+
+      if (!word || !meaning) {
+        alert("Lütfen kelimeyi ve anlamını gir.");
+        return;
+      }
+
+      words.push({
+        word,
+        meaning,
+        language: language.value
+      });
+
+      save();
+      wordInput.value = "";
+      meaningInput.value = "";
+      render();
+    };
+
+    filter.onchange = render;
+    render();
+  </script>
+</body>
+</html>
